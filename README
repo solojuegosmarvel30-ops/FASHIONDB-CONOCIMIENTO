@@ -1,0 +1,103 @@
+# FashionDB — Sistema de Gestión de Moda (MVC)
+
+Sistema de información desarrollado en **Python** bajo el patrón arquitectónico **Modelo-Vista-Controlador (MVC)**, aplicando **Programación Orientada a Objetos (POO)**, persistencia en **MySQL** mediante procedimientos almacenados (`callproc`), autenticación de usuarios y soporte de operación por consola (`input()` / `print()`) sobre la base de datos `fashiondb`.
+
+---
+
+## 📂 Estructura del Proyecto
+
+El proyecto se organiza de forma modular entre configuración, controladores, modelos, scripts SQL, utilidades y vistas:
+
+```text
+fashiondb/
+├── .env                  # Variables de entorno y credenciales de conexión (oculto en git)
+├── .env.example          # Plantilla de configuración de entorno
+├── .gitignore            # Archivos y carpetas excluidos del control de versiones
+├── config.py             # Carga DB_CONFIG desde .env usando python-dotenv
+├── main.py               # Punto de entrada de la aplicación en consola
+├── requirements.txt      # Dependencias del proyecto
+│
+├── controllers/          # Controladores MVC y menús de consola
+│   ├── main_controller.py
+│   ├── login_controller.py
+│   ├── material_controller.py
+│   ├── insumo_controller.py
+│   ├── bodega_controller.py
+│   ├── prenda_controller.py
+│   ├── tiendas_controller.py
+│   ├── inventario_controller.py
+│   ├── talleres_controller.py
+│   ├── ventas_controller.py
+│   ├── admin_controller.py
+│   └── disenador_controller.py
+│
+├── models/               # Acceso a datos, autenticación y lógica de dominio
+│   ├── base_model.py
+│   ├── database.py
+│   ├── auth_model.py
+│   ├── material_model.py
+│   ├── insumo_model.py
+│   ├── bodega_model.py
+│   ├── prenda_model.py
+│   ├── tiendas_model.py
+│   ├── inventario_model.py
+│   ├── talleres_model.py
+│   ├── ventas_model.py
+│   ├── admin_model.py
+│   └── disenador_model.py
+│
+├── sql/                  # Scripts de tablas y procedimientos almacenados de MySQL
+│
+├── utils/                # Validaciones, excepciones y utilidades (ej. factura_pdf.py)
+│   ├── exceptions.py
+│   ├── validators.py
+│   └── factura_pdf.py
+│
+└── views/                # Vistas de consola
+    └── ...
+🛠️ Requisitos Técnicos y Dependencias
+Python 3.10 o superior (probado en entorno Python 3.13 en PyCharm)
+MySQL Server con la base de datos fashiondb
+Dependencias instalables mediante requirements.txt (incluye mysql-connector-python, python-dotenv, entre otras según el módulo, como reportlab para facturas PDF)
+pip install -r requirements.txt
+⚙️ Configuración Inicial y Base de Datos
+Crea o revisa el archivo .env a partir de .env.example con los datos de tu servidor MySQL:
+DB_HOST=localhost
+DB_PORT=3306
+DB_USER=root
+DB_PASSWORD=tu_contrasena
+DB_NAME=fashiondb
+Ejecuta los scripts de tablas y procedimientos almacenados en fashiondb (revisando que el bloque DELIMITER esté cerrado en cada sección y que existan las tablas y columnas esperadas por cada procedimiento).
+Tabla usuarios y credenciales de acceso (para el profesor / pruebas):
+La tabla usuarios trabaja con las columnas id_usuario, username, password, rol y estado, validando credenciales con estado = 'ACTIVO' (o 'Activo' según el esquema).
+Usuario de acceso: admin
+Contraseña por defecto en el script: 123456 (si en pruebas anteriores se actualizó a 12345 o a otra clave, verifica la columna password en usuarios)
+Para asegurar el usuario admin con contraseña 123456 en fashiondb:
+USE fashiondb;
+
+INSERT INTO usuarios (username, password, rol, estado)
+VALUES ('admin', '123456', 'ADMIN', 'ACTIVO')
+ON DUPLICATE KEY UPDATE
+    password = VALUES(password),
+    estado = VALUES(estado);
+🚀 Ejecución del Sistema
+Ejecuta main.py desde PyCharm o desde terminal:
+python main.py
+Al iniciar:
+Se solicita Usuario y Contraseña en consola (=== INICIO DE SESIÓN ===).
+Tras autenticarse, se abre el menú principal en consola (ERP MODA (CONSOLA)) con acceso a los módulos:
+1. Materiales
+2. Insumos
+3. Bodega
+4. Prendas
+5. Tiendas
+6. Inventario
+7. Talleres
+8. Ventas
+9. Administración / Auditoría
+10. Diseñadores
+0. Salir
+🧱 Avances y Ajustes Realizados
+Migración a consola (input() / print()): Vistas y controladores adaptados para operar en consola sin depender de interfaz gráfica, corrigiendo errores de sintaxis, f-strings y sangría.
+Controlador principal (MainController): Integración del flujo de inicio de sesión, registro de log en auth_model, despacho flexible de módulos (_abrir_modulo_flexible) y conexión de los módulos Insumos, Ventas (menu_consola()) y Diseñadores.
+Procedimientos almacenados en MySQL: Consolidación y ordenamiento de procedimientos por módulo (diseñadores, materiales, prendas, tiendas, inventario, talleres, ventas e insumos), cerrando delimitadores, completando sp_guardar_insumo y alineando nombres y columnas con los modelos (como sp_listar_materiales y la columna imagen en prendas y diseñadores cuando aplique).
